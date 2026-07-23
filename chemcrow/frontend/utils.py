@@ -1,7 +1,4 @@
 import requests
-from langchain import LLMChain, PromptTemplate
-from langchain.chat_models import ChatOpenAI
-from rdkit import Chem
 
 
 def cdk(smiles):
@@ -14,6 +11,7 @@ def cdk(smiles):
     response = requests.get(
         url,
         headers=headers,
+        timeout=20,
         params={
             "smi": smiles,
             "annotate": "colmap",
