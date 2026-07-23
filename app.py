@@ -127,6 +127,16 @@ with st.sidebar:
         serp = st.text_input("SERP_API_KEY", type="password")
         rxn4chem = st.text_input("RXN4CHEM_API_KEY", type="password")
         chemspace = st.text_input("CHEMSPACE_API_KEY", type="password")
+        local_rxn = st.toggle(
+            "Use local reaction services (Docker)",
+            value=False,
+            help=(
+                "Use self-hosted reaction tools instead of the IBM RXN "
+                "cloud. Requires the local containers to be running:\n"
+                "`docker run -d -p 8051:5000 doncamilom/rxnpred:latest`\n"
+                "`docker run -d -p 8052:5000 doncamilom/retrosynthesis:latest`"
+            ),
+        )
 
     if st.button("🧹 Clear conversation", width="stretch"):
         st.session_state.messages = []
@@ -181,7 +191,7 @@ if not backend_ok:
             icon="🔑",
         )
 else:
-    fingerprint = (model, tools_model, temperature, max_iterations)
+    fingerprint = (model, tools_model, temperature, max_iterations, local_rxn)
     if st.session_state.agent_key != fingerprint:
         st.session_state.agent = None  # config changed -> rebuild lazily
         st.session_state.agent_key = fingerprint
@@ -245,6 +255,7 @@ if prompt and backend_ok:
                         streaming=True,
                         openai_api_key=openai_key,
                         api_keys={k: v for k, v in api_keys.items() if v},
+                        local_rxn=local_rxn,
                     )
                     s.update(label="✅ Agent ready", state="complete", expanded=False)
 
